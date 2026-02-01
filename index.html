@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Will you be my Valentine?</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #ffd1dc, #ffe6ee);
+      overflow: hidden;
+    }
+
+    .card {
+      background: #fff;
+      width: 440px;
+      padding: 55px 40px;
+      border-radius: 28px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.18);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 2;
+    }
+
+    .emoji {
+      font-size: 76px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin-bottom: 40px;
+    }
+
+    #yesBtn {
+      padding: 16px 36px;
+      font-size: 20px;
+      border-radius: 35px;
+      border: none;
+      cursor: pointer;
+      background: #ff4d6d;
+      color: white;
+      position: absolute;
+      z-index: 4;
+    }
+
+    #noBtn {
+      padding: 16px 36px;
+      font-size: 20px;
+      border-radius: 35px;
+      border: none;
+      cursor: pointer;
+      background: #e0e0e0;
+      position: fixed;
+      z-index: 3;
+    }
+
+    .yay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255,255,255,0.96);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    .yay h2 {
+      font-size: 72px;
+      color: #ff4d6d;
+    }
+
+    .confetti {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      top: -10px;
+      animation: fall linear forwards;
+      z-index: 6;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+    <div class="emoji">❤️</div>
+    <h1>varshini will you be my valentine?</h1>
+    <button id="yesBtn">Yes</button>
+  </div>
+
+  <button id="noBtn">No</button>
+
+  <div class="yay" id="yayScreen">
+    <h2>YAAAAYYYY 🎉</h2>
+  </div>
+
+  <script>
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const yayScreen = document.getElementById("yayScreen");
+    const card = document.querySelector(".card");
+
+    const repelRadius = 160;
+    const speed = 18;
+    const gap = 20;
+    buttonMarginFromCard = 25
+    const cardRect = card.getBoundingClientRect();
+    const yesRect = yesBtn.getBoundingClientRect();
+    const noRect = noBtn.getBoundingClientRect();
+
+    const totalWidth = yesRect.width + gap + noRect.width;
+    const yesLeft = (cardRect.width - totalWidth) / 2;
+
+    const buttonTopRelativeToCard = yesRect.top - cardRect.top;
+    buttonMarginFromCard = 25
+    yesBtn.style.left = yesLeft + "px";
+    yesBtn.style.top = buttonTopRelativeToCard + "px";
+
+    const noLeft = cardRect.left + yesLeft + yesRect.width + gap;
+    const noTop = yesRect.top;
+    buttonMarginFromCard = 25
+    noBtn.style.left = noLeft + "px";
+    noBtn.style.top = noTop + "px";
+
+    document.addEventListener("mousemove", (e) => {
+      const rect = noBtn.getBoundingClientRect();
+
+      const btnX = rect.left + rect.width / 2;
+      const btnY = rect.top + rect.height / 2;
+
+      const dx = btnX - e.clientX;
+      const dy = btnY - e.clientY;
+      const distance = Math.hypot(dx, dy);
+
+      if (distance < repelRadius) {
+        const nx = dx / distance;
+        const ny = dy / distance;
+
+        let newLeft = rect.left + nx * speed;
+        let newTop = rect.top + ny * speed;
+
+        const maxX = window.innerWidth - rect.width;
+        const maxY = window.innerHeight - rect.height;
+
+        newLeft = Math.max(0, Math.min(newLeft, maxX));
+        newTop = Math.max(0, Math.min(newTop, maxY));
+
+        noBtn.style.left = newLeft + "px";
+        noBtn.style.top = newTop + "px";
+      }
+    });
+
+    yesBtn.addEventListener("click", () => {
+      yayScreen.style.display = "flex";
+      startConfetti();
+    });
+
+    function startConfetti() {
+      for (let i = 0; i < 180; i++) {
+        const confetti = document.createElement("div");
+        confetti.className = "confetti";
+        confetti.style.left = Math.random() * window.innerWidth + "px";
+        confetti.style.backgroundColor =
+          ["#ff4d6d", "#ffd166", "#06d6a0", "#118ab2"][Math.floor(Math.random() * 4)];
+        confetti.style.animationDuration = (Math.random() * 3 + 2) + "s";
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 5000);
+      }
+    }
+  </script>
+
+</body>
+</html>
